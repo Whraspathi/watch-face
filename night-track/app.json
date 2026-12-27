@@ -4,7 +4,7 @@
     "appId": 8731466,
     "appName": "Night Track",
     "appType": "watchface",
-    "version": { "code": 3, "name": "1.1.0" },
+    "version": { "code": 4, "name": "1.0.2" },
     "vender": "Whraspathi",
     "description": "Your day as a running track: steps, calories and battery race to the finish line.",
     "icon": "images/preview.png",

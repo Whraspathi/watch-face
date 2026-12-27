@@ -3,7 +3,7 @@ name: Build watch faces
 on:
   push:
     branches: [main]
-    paths: ['night-track/**', '.github/workflows/build.yml']
+    paths: ['night-track/**', 'watch-track-v2/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
@@ -19,22 +19,18 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g @zeppos/zeus-cli@1.10.3
-      - name: Build Night Track
-        working-directory: night-track
+      - name: Build every face
         run: |
-          zeus build </dev/null
-          find dist -type f -exec ls -la {} +
-      - name: Collect the installable package
-        run: |
-          mkdir -p packages unpacked
-          unzip -o night-track/dist/*.zab -d unpacked
-          find unpacked -type f -exec ls -la {} +
-          cp "$(find unpacked -name '*.zpk' | head -n 1)" packages/night-track.zpk
-          unzip -l packages/night-track.zpk
+          mkdir -p packages
+          for face in night-track watch-track-v2; do
+            (cd "$face" && zeus build </dev/null)
+            rm -rf unpacked && unzip -o "$face"/dist/*.zab -d unpacked
+            cp "$(find unpacked -name '*.zpk' | head -n 1)" "packages/$face.zpk"
+          done
       - name: Save it to the repo
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add packages/night-track.zpk
-          git diff --cached --quiet || git commit -m 'Build night-track.zpk'
+          git add packages/*.zpk
+          git diff --cached --quiet || git commit -m 'Build watch faces'
           git push
