@@ -15,7 +15,7 @@ def shot(name):
     subprocess.run(EMU + ['shot', p], cwd='/tmp/p', check=True, stdout=subprocess.DEVNULL, timeout=60)
     im = Image.open(p).convert('RGB')
     b = io.BytesIO()
-    im.save(b, 'JPEG', quality=80)
+    im.resize((360, 360), Image.LANCZOS).save(b, 'JPEG', quality=70)  # GitHub cuts very long log lines
     print(f'IMG {name} ' + base64.b64encode(b.getvalue()).decode(), flush=True)
     return im
 
