@@ -32,6 +32,7 @@ jobs:
           mkdir /tmp/p && cd /tmp/p && npm init -y > /dev/null && npm install ws > /dev/null
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/night-track" /tmp/p/night-track 8731001
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/watch-track-v2" /tmp/p/watch-track-v2 8731002
+          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/toast-ace" /tmp/p/toast-ace 8731005
           node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
       - name: Run the faces
-        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2
+        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace

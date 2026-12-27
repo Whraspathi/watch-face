@@ -40,13 +40,13 @@ for face in sys.argv[1:]:
     emu('install', face)
     key = face.replace('-', '_')
     ims = []
-    for i in range(4):
+    for i in range(10):
         ims.append(shot(f'{key}_{i}'))
-        time.sleep(1)
+        time.sleep(0.4)
     if lit(ims[-1]) < 0.1:
         emu('key', 'backspace')
         time.sleep(3)
-        ims += [shot(f'{key}_4'), shot(f'{key}_5')]
+        ims += [shot(f'{key}_10'), shot(f'{key}_11')]
     log = LOG.read_bytes()[at:].decode('utf8', 'replace')
     lines = [l for l in log.splitlines() if re.search(r'FACELOG|TypeError|ReferenceError|SyntaxError|HardFault|assert', l)]
     print('\n'.join('LOG ' + l[:400] for l in lines[-40:]))
@@ -63,7 +63,7 @@ emu('rest')
 time.sleep(4)
 shot('asleep')
 emu('key', 'ret')
-awake = [shot(f'awake_{i}') for i in range(5)]
+awake = [shot(f'awake_{i}') for i in range(10)]
 print(f'RESULT wake: lit {lit(awake[-1]):.0%}', flush=True)
 if lit(awake[-1]) < 0.1:
     problems.append(f'{sys.argv[-1]}: black after waking')
