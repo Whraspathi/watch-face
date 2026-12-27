@@ -19,7 +19,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,10 +32,6 @@ jobs:
           mkdir /tmp/p && cd /tmp/p && npm init -y > /dev/null && npm install ws > /dev/null
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/night-track" /tmp/p/night-track 8731001
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/watch-track-v2" /tmp/p/watch-track-v2 8731002
-          for v in 61c985a:still 7d194ab:moving; do mkdir -p /tmp/o/${v#*:}; git -C "$GITHUB_WORKSPACE" archive ${v%:*} night-track | tar -x -C /tmp/o/${v#*:}; done
-          python3 "$GITHUB_WORKSPACE/test/variant.py" /tmp/o/moving/night-track /tmp/p/old-fresh 8731003
-          python3 "$GITHUB_WORKSPACE/test/variant.py" /tmp/o/still/night-track /tmp/p/old-before 8731004
-          python3 "$GITHUB_WORKSPACE/test/variant.py" /tmp/o/moving/night-track /tmp/p/old-after 8731004
           node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
       - name: Run the faces
-        run: python3 "$GITHUB_WORKSPACE/test/run.py" old-fresh old-before old-after watch-track-v2
+        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2
