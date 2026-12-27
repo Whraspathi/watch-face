@@ -23,7 +23,16 @@ def lit(im):
     h = im.convert('L').histogram()
     return sum(h[40:]) / sum(h)
 
-emu('start', '--time', '2026-12-27T20:24:00')
+try:
+    emu('start', '--time', '2026-12-27T20:24:00')
+except subprocess.CalledProcessError:
+    # say why: missing libraries, the simulator's own message, and the watch's boot log
+    env = 'LD_LIBRARY_PATH=/tmp/emu/qemu/lib DISPLAY=:99'
+    subprocess.run(f'{env} ldd /tmp/emu/qemu/qemu-system-arm | grep "not found"; ls -la /tmp/emu /tmp/emu/fw; '
+                   f'cd /tmp/emu; {env} timeout 20 qemu/qemu-system-arm -M mps2-an521 -semihosting '
+                   '-drive file=flash.bin,bus=0,unit=0,format=raw -kernel fw/main.elf -display gtk '
+                   '-serial file:/tmp/emu/serial2.log; tail -c 1500 serial.log; echo; tail -c 1500 serial2.log', shell=True)
+    raise
 emu('set', 'walkstep=7842', 'goal_walkstep=10000', 'calorie=412', 'goal_calorie=600', 'battery=76', 'heartrate=72', 'temp=31')
 shot('boot')
 for face in sys.argv[1:]:
