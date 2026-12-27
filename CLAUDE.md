@@ -5,15 +5,21 @@
 
 ## Test on the firmware before changing main
 
-1. On the `firmware-test` branch, merge `main`, make the change, and push. The "Firmware test" workflow installs each
-   face on Zepp's own firmware (Active 2 simulator, the closest 466 px model) and fails on errors or a black screen.
-   New faces must be added to `.github/workflows/firmware-test.yml`.
-2. `test/run_scenarios.py` runs `stations-53` at several times and step counts. A fresh simulator opens on its app list, so check that
-   the face itself is on screen before trusting a pass.
-   Look at the screenshots too. They are in the run's log, one `IMG <name> <base64 JPEG>` line each.
-3. Only then bring the face's changes to `main`, and raise `version.code` in its `app.json`.
+The tests live on the `firmware-test` branch only. `test/watch.py` runs a face on Zepp's own firmware (Active 2 simulator,
+the closest 466 px model) at six moments of a day, including the goal, a tap and waking up.
 
-The workflow is read-only and stays on its own branch. `test/variant.py` makes the test copy; real packages are not changed.
+1. Test where you work, in about two minutes per face:
+   `git worktree add ../fwtest origin/firmware-test`, `bash ../fwtest/test/setup.sh` (once, one minute), then
+   `python3 ../fwtest/test/watch.py <face folder>`. Add `--only day,poke` for a faster look while designing.
+   It needs network access to upload-cdn.zepp.com and upload-cdn.huami.com. Without it, use step 3 only.
+2. Open the sheet it writes to `/tmp/watch-test/`. A pass only means the face ran, was on screen and moved, not that it looks right.
+   Design against these sheets from the first draft, rather than testing at the end.
+3. For a second opinion, merge `main` into `firmware-test`, add the change and push. GitHub tests only the faces that differ
+   from `main` (all of them if only the test changed). Its screenshots are in the run's log, one `IMG <name> <base64 JPEG>` line each.
+4. Only then bring the face's changes to `main`, and raise `version.code` in its `app.json`.
+   A new face also goes in the list and paths of `.github/workflows/build.yml`.
+
+The workflow is read-only. `test/variant.py` makes the test copy; real packages are not changed.
 
 ## What the test cannot show
 
