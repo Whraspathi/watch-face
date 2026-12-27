@@ -98,6 +98,23 @@ def boot(clock):
         raise
 
 
+def on_face(im):
+    """The app list is an icon and a word on black. This face paints the whole disc."""
+    w, h = im.size
+    box = im.convert('L').crop((w // 5, h // 5, w * 4 // 5, h * 4 // 5)).histogram()
+    return sum(box[12:]) / sum(box) > 0.8
+
+
+def to_face(name):
+    """A fresh watch opens on the app list, where the face runs unseen. Its back button leads to the face."""
+    for _ in range(6):
+        if on_face(grab()):
+            return
+        emu('key', 'backspace')
+        time.sleep(2.5)
+    problems.append(f'{name}: the face never came on screen')
+
+
 built_once = False
 
 
@@ -109,7 +126,8 @@ def load(clock, steps, hr, battery):
         f'heartrate={hr}', 'temp=31')
     emu('install', FACE, *(['--no-build'] if built_once else []))
     built_once = True
-    time.sleep(2)  # walking in takes 1.5 s
+    to_face(clock)
+    time.sleep(6)  # walking in takes 1.5 s, and new values are read every 5 s
 
 
 def check_log(name, need_built=True):
@@ -123,17 +141,14 @@ def check_log(name, need_built=True):
 
 
 def rest_and_quick(name):
-    im = grab()
-    if lit(im) < 0.1:
-        emu('key', 'backspace')
-        time.sleep(3)
-        im = grab()
-    emit(f'{KEY}_{name}_rest', im)
-    ims = shots(f'{KEY}_{name}', 4)
+    emit(f'{KEY}_{name}_rest', grab())
+    ims = shots(f'{KEY}_{name}', 5)
     moved = ImageChops.difference(ims[-1], ims[-2]).getbbox()
-    print(f'RESULT {name}: lit {lit(ims[-1]):.0%}, moving area {moved}', flush=True)
-    if lit(ims[-1]) < 0.1:
-        problems.append(f'{name}: screen is black')
+    print(f'RESULT {name}: on screen {on_face(ims[-1])}, moving area {moved}', flush=True)
+    if not on_face(ims[-1]):
+        problems.append(f'{name}: the face is not on screen')
+    if not moved:
+        problems.append(f'{name}: nothing moves')
 
 
 began = time.time()
@@ -158,19 +173,21 @@ try:
     subprocess.run(['xdotool', 'mousemove', '215', str(320 + 25), 'mousedown', '1'], env=env, check=True)
     time.sleep(0.15)
     subprocess.run(['xdotool', 'mouseup', '1'], env=env, check=True)
-    shots(f'{KEY}_poke', 6, 0.1)
+    shots(f'{KEY}_poke', 9, 0.02)
     time.sleep(1.5)
     emit(f'{KEY}_poke_after', grab())
     emu('rest')
     time.sleep(4)
     emit(f'{KEY}_asleep', grab())
     emu('key', 'ret')
-    awake = shots(f'{KEY}_awake', 8, 0.1)
+    awake = shots(f'{KEY}_awake', 14, 0.05)
+    if not on_face(awake[-1]):
+        to_face('wake')
     time.sleep(2)
     awake.append(grab())
     emit(f'{KEY}_awake_rest', awake[-1])
-    print(f'RESULT wake: lit {lit(awake[-1]):.0%}', flush=True)
-    if lit(awake[-1]) < 0.1:
+    print(f'RESULT wake: on screen {on_face(awake[-1])}', flush=True)
+    if not on_face(awake[-1]):
         problems.append(f'{FACE}: black after waking')
     check_log('poke and wake')
 except (subprocess.SubprocessError, OSError) as e:
