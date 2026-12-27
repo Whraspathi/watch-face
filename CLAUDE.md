@@ -1,6 +1,6 @@
 # Watch faces for the Amazfit Active 3 Premium (466 x 466, round)
 
-- `night-track/`: the still face. `watch-track-v2/`: the animated face. `toast-ace/`: the 8-bit game face, original characters only. `wide-awake/`: the living eye. Each has its own `appId` and QR code.
+- `night-track/`: the still face. `watch-track-v2/`: the animated face. `toast-ace/`: the 8-bit game face, original characters only. `wide-awake/`: the living eye. `stations-53/`: the woodblock-print walk to Kyoto. Each has its own `appId` and QR code.
 - A push to `main` that touches a face rebuilds `packages/*.zpk`, which the QR codes install. So `main` is live.
 
 ## Test on the firmware before changing main
@@ -8,7 +8,9 @@
 1. On the `firmware-test` branch, merge `main`, make the change, and push. The "Firmware test" workflow installs each
    face on Zepp's own firmware (Active 2 simulator, the closest 466 px model) and fails on errors or a black screen.
    New faces must be added to `.github/workflows/firmware-test.yml`.
-2. Look at the screenshots too. They are in the run's log, one `IMG <name> <base64 JPEG>` line each.
+2. `test/run_scenarios.py` runs `stations-53` at several times and step counts. A fresh simulator opens on its app list, so check that
+   the face itself is on screen before trusting a pass.
+   Look at the screenshots too. They are in the run's log, one `IMG <name> <base64 JPEG>` line each.
 3. Only then bring the face's changes to `main`, and raise `version.code` in its `app.json`.
 
 The workflow is read-only and stays on its own branch. `test/variant.py` makes the test copy; real packages are not changed.
