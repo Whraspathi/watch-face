@@ -18,10 +18,10 @@
         "watchface": { "path": "watchface/default/index", "main": 1, "editable": 0, "lockscreen": 1 }
       },
       "platforms": [
-        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944768, "st": "r" },
-        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944769, "st": "r" },
-        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944771, "st": "r" },
-        { "name": "Amazfit Active 3 Premium", "deviceSource": 10948867, "st": "r" }
+        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944768 },
+        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944769 },
+        { "name": "Amazfit Active 3 Premium", "deviceSource": 10944771 },
+        { "name": "Amazfit Active 3 Premium", "deviceSource": 10948867 }
       ],
       "designWidth": 466
     }

@@ -19,4 +19,4 @@ You need a computer with Node.js, and the Zepp app on your phone, paired with th
 ## Change it
 
 - Lane colors: the three `lane(...)` lines in `watchface/default/index.js`.
-- Matching number colors: `steps_*`, `kcal_*` and `batt_*` images in `assets/default.r/images`.
+- Matching number colors: `steps_*`, `kcal_*` and `batt_*` images in `assets/default/images`.
