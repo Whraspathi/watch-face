@@ -58,6 +58,11 @@ for face in sys.argv[1:]:
         problems.append(f'{face}: never reported that it was built')
     if 'FACELOG ERROR' in log:
         problems.append(f'{face}: error in the log')
+# poke the middle of the screen, near the top
+subprocess.Popen(EMU + ['tap', '233', '95'], cwd='/tmp/p')
+time.sleep(0.5)
+for i in range(6):
+    shot(f'poke_{i}')
 # asleep, then awake: the face must come back
 emu('rest')
 time.sleep(4)

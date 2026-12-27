@@ -33,6 +33,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/night-track" /tmp/p/night-track 8731001
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/watch-track-v2" /tmp/p/watch-track-v2 8731002
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/toast-ace" /tmp/p/toast-ace 8731005
+          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/wide-awake" /tmp/p/wide-awake 8731006
           node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
       - name: Run the faces
-        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace
+        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace wide-awake
