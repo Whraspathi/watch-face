@@ -58,6 +58,15 @@ for face in sys.argv[1:]:
         problems.append(f'{face}: never reported that it was built')
     if 'FACELOG ERROR' in log:
         problems.append(f'{face}: error in the log')
+# asleep, then awake: the face must come back
+emu('rest')
+time.sleep(4)
+shot('asleep')
+emu('key', 'ret')
+awake = [shot(f'awake_{i}') for i in range(5)]
+print(f'RESULT wake: lit {lit(awake[-1]):.0%}', flush=True)
+if lit(awake[-1]) < 0.1:
+    problems.append(f'{sys.argv[-1]}: black after waking')
 emu('stop', check=False)
 print('PROBLEMS', problems or 'none')
 sys.exit(bool(problems))
