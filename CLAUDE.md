@@ -1,6 +1,6 @@
 # Watch faces for the Amazfit Active 3 Premium (466 x 466, round)
 
-- `night-track/`: the still face. `watch-track-v2/`: the animated face. Each has its own `appId` and QR code.
+- `night-track/`: the still face. `watch-track-v2/`: the animated face. `toast-ace/`: the 8-bit game face, original characters only. Each has its own `appId` and QR code.
 - A push to `main` that touches a face rebuilds `packages/*.zpk`, which the QR codes install. So `main` is live.
 
 ## Test on the firmware before changing main
