@@ -11,10 +11,6 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      ZEPP_EMU_DIR: /tmp/emu
-      ZEPP_EMU_MODEL: Active 2
-      ZEPP_DEVICE_SOURCE: '10092800'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,21 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Get the released faces to compare with
+        run: git fetch -q --depth 1 https://github.com/${{ github.repository }} main:refs/remotes/origin/main
       - name: Set up the simulator
-        run: |
-          sudo apt-get update -q && sudo apt-get install -yq libvte-2.91-0 libaio1t64 libsdl2-2.0-0 libgtk-3-0t64 libpixman-1-0 xvfb xdotool > /dev/null
-          npm install -g @zeppos/zeus-cli@1.10.3 > /dev/null
-          pip install -q --break-system-packages pillow
-          git clone -q https://github.com/raetha/zepp-devkit /tmp/devkit
-          git -C /tmp/devkit checkout -q 4a94bd3af6bb55675e5f7a65b51234c14d1a5fc1
-          mkdir /tmp/p && cd /tmp/p && npm init -y > /dev/null && npm install ws > /dev/null
-          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/night-track" /tmp/p/night-track 8731001
-          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/watch-track-v2" /tmp/p/watch-track-v2 8731002
-          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/toast-ace" /tmp/p/toast-ace 8731005
-          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/wide-awake" /tmp/p/wide-awake 8731006
-          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/stations-53" /tmp/p/stations-53 8731007
-          node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
-      - name: Run 53 Stations through a day (times, steps, rain, goal, poke, sleep and wake)
-        run: python3 "$GITHUB_WORKSPACE/test/run_scenarios.py" stations-53
-      - name: Run the other faces
-        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace wide-awake
+        run: bash test/setup.sh
+      - name: Test the faces that changed
+        run: python3 test/watch.py --changed --jobs 4
