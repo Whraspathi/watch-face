@@ -34,6 +34,9 @@ jobs:
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/watch-track-v2" /tmp/p/watch-track-v2 8731002
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/toast-ace" /tmp/p/toast-ace 8731005
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/wide-awake" /tmp/p/wide-awake 8731006
+          python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/stations-53" /tmp/p/stations-53 8731007
           node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
-      - name: Run the faces
+      - name: Run 53 Stations through a day (times, steps, rain, goal, poke, sleep and wake)
+        run: python3 "$GITHUB_WORKSPACE/test/run_scenarios.py" stations-53
+      - name: Run the other faces
         run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace wide-awake
