@@ -36,4 +36,4 @@ jobs:
           python3 "$GITHUB_WORKSPACE/test/variant.py" "$GITHUB_WORKSPACE/wide-awake" /tmp/p/wide-awake 8731006
           node /tmp/devkit/zepp_devkit/emu/emu.mjs setup
       - name: Run the faces
-        run: python3 "$GITHUB_WORKSPACE/test/run.py" wide-awake
+        run: python3 "$GITHUB_WORKSPACE/test/run.py" night-track watch-track-v2 toast-ace wide-awake

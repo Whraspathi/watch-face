@@ -13,7 +13,7 @@ const START_MS = 200 // let the still face appear first
 const LID_UP = { open: -262, shut: -26 } // y of the lid images
 const LID_LOW = { open: 376, shut: 194 }
 const ORBIT = 200 // firefly's distance from the center
-const REACH = 15 // how far the eye turns
+const REACH = 9 // how far the eye turns
 
 const clamp = (v) => Math.max(0, Math.min(1, v))
 const ease = (t) => 1 - Math.pow(1 - clamp(t), 3)
