@@ -1,17 +1,17 @@
 {
   "configVersion": "v3",
   "app": {
-    "appId": 1094476,
+    "appId": 8731466,
     "appName": "Night Track",
     "appType": "watchface",
-    "version": { "code": 1, "name": "1.0.0" },
+    "version": { "code": 2, "name": "1.0.1" },
     "vender": "Whraspathi",
     "description": "Your day as a running track: steps, calories and battery race to the finish line.",
     "icon": "images/preview.png",
     "cover": ["images/preview.png"]
   },
-  "permissions": [],
-  "runtime": { "apiVersion": { "compatible": "3.0", "target": "3.0", "minVersion": "3.0" } },
+  "permissions": ["data:user.hd.step", "data:user.hd.calorie", "data:user.hd.heart_rate"],
+  "runtime": { "apiVersion": { "compatible": "1.0.0", "target": "1.0.1", "minVersion": "1.0.0" } },
   "targets": {
     "default": {
       "module": {
@@ -26,7 +26,7 @@
       "designWidth": 466
     }
   },
-  "i18n": { "en-US": { "name": "Night Track" } },
+  "i18n": { "en-US": { "appName": "Night Track" } },
   "defaultLanguage": "en-US",
   "debug": false
 }
