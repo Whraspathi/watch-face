@@ -8,6 +8,12 @@ const list = (set, count) => {
   return out
 }
 
+// ---- Animation settings ----
+const FRAME_MS = 80 // one step of the animation
+const SWEEP_MS = 1200 // lanes race out when the screen wakes
+const FLASH_MS = 900 // finished lanes glow twice
+const RUN_POSES = 8
+
 WatchFace({
   initView() {
     const { widget, align, data_type, show_level } = hmUI
@@ -18,17 +24,25 @@ WatchFace({
     // ---- Everyday face ----
     hmUI.createWidget(widget.IMG, { x: 0, y: 0, w: 468, h: 466, src: img('bg'), show_level: NORMAL })
 
-    const lane = (radius, start_angle, color, type) =>
-      hmUI.createWidget(widget.ARC_PROGRESS, {
-        x: 0, y: 0, w: 466, h: 466,
-        center_x: 233, center_y: 233,
-        radius, start_angle, end_angle: 360,
-        line_width: 20, color, type,
-        show_level: NORMAL
-      })
-    lane(220, 34, 0xff5a2b, data_type.STEP)
-    lane(198, 24, 0xffd23f, data_type.CAL)
-    lane(176, 14, 0x7fe3ff, data_type.BATTERY)
+    const LANES = [
+      { radius: 220, start: 34, color: 0xff5a2b, glow: 0xff9d80, type: data_type.STEP },
+      { radius: 198, start: 24, color: 0xffd23f, glow: 0xffe99f, type: data_type.CAL },
+      { radius: 176, start: 14, color: 0x7fe3ff, glow: 0xc4f2ff, type: data_type.BATTERY }
+    ]
+    const arc = (lane, extra) => Object.assign({
+      x: 0, y: 0, w: 466, h: 466,
+      center_x: 233, center_y: 233,
+      radius: lane.radius, start_angle: lane.start, end_angle: 360,
+      line_width: 20, color: lane.color, corner_flag: 3,
+      show_level: NORMAL
+    }, extra)
+    // Live lanes follow the watch's own data. The racing copies show only during the wake animation.
+    LANES.forEach((lane) => {
+      lane.live = hmUI.createWidget(widget.ARC_PROGRESS, arc(lane, { type: lane.type }))
+      lane.race = (end, color) => arc(lane, { end_angle: end, color, level: 100 })
+      lane.racer = hmUI.createWidget(widget.ARC_PROGRESS, lane.race(lane.start + 1, lane.color))
+      lane.racer.setProperty(hmUI.prop.VISIBLE, false)
+    })
 
     // Lane lines, start marks, lane numbers, finish line and labels sit above the lanes.
     hmUI.createWidget(widget.IMG, { x: 0, y: 0, w: 468, h: 466, src: img('overlay'), show_level: NORMAL })
@@ -56,13 +70,20 @@ WatchFace({
       { negative_image: img('g_minus'), invalid_image: img('g_none') }, unit(img('g_deg'))))
     number(225, 363, 46, 28, 'w', data_type.HEART, { invalid_image: img('w_none') })
 
-    // The runner: one lap of the inner kerb every minute.
-    hmUI.createWidget(widget.TIME_POINTER, {
+    // The runner jogs one lap a minute, so he is also the seconds hand.
+    // The dot is a stand-in in case the animation cannot start.
+    const dot = hmUI.createWidget(widget.TIME_POINTER, {
       second_centerX: 233, second_centerY: 233,
       second_posX: 8, second_posY: 164,
       second_path: img('runner'),
       show_level: NORMAL
     })
+    const runner = hmUI.createWidget(widget.IMG, {
+      x: 0, y: 0, w: 466, h: 466,
+      pos_x: 213, pos_y: 8, center_x: 233, center_y: 233, angle: 0,
+      src: img('run_0'), show_level: NORMAL
+    })
+    runner.setProperty(hmUI.prop.VISIBLE, false)
 
     // Tap a number to open the matching app.
     const tap = (x, y, w, h, type) =>
@@ -77,6 +98,70 @@ WatchFace({
     hmUI.createWidget(widget.IMG, { x: 0, y: 0, w: 468, h: 466, src: img('aod'), show_level: AOD })
     this.time('line', AOD)
     this.date('g', AOD)
+
+    if (hmSetting.getScreenType() !== hmSetting.screen_type.AOD) this.animate(LANES, runner, dot)
+  },
+
+  animate(lanes, runner, dot) {
+    const { prop } = hmUI
+    const step = hmSensor.createSensor(hmSensor.id.STEP)
+    const calorie = hmSensor.createSensor(hmSensor.id.CALORIE)
+    const battery = hmSensor.createSensor(hmSensor.id.BATTERY)
+    const part = (now, goal) => (goal > 0 ? Math.max(0, Math.min(1, now / goal)) : 0)
+    let clock = null
+    let began = 0
+    let pose = 0
+    let racing = false
+
+    const showLive = (live) => {
+      racing = !live
+      lanes.forEach((lane) => {
+        lane.live.setProperty(prop.VISIBLE, live)
+        if (live) lane.racer.setProperty(prop.VISIBLE, false)
+      })
+    }
+
+    const tick = () => {
+      const now = Date.now()
+      const age = now - began
+      const t = Math.min(1, Math.max(0, age / SWEEP_MS))
+      const ease = 1 - (1 - t) * (1 - t) * (1 - t)
+
+      pose = (pose + 1) % RUN_POSES
+      runner.setProperty(prop.SRC, img('run_' + pose))
+      runner.setProperty(prop.ANGLE, Math.floor(((now % 60000) / 60000) * 360 * ease))
+
+      if (!racing) return
+      const finished = lanes.some((lane) => lane.part >= 1)
+      if (age >= SWEEP_MS + (finished ? FLASH_MS : 0)) return showLive(true)
+      const blink = age > SWEEP_MS && Math.floor((age - SWEEP_MS) / 225) % 2 === 0
+      lanes.forEach((lane) => {
+        const end = Math.floor(lane.start + (360 - lane.start) * lane.part * ease)
+        const drawn = end > lane.start
+        lane.racer.setProperty(prop.VISIBLE, drawn)
+        if (drawn) lane.racer.setProperty(prop.MORE, lane.race(end, blink && lane.part >= 1 ? lane.glow : lane.color))
+      })
+    }
+
+    const stop = () => {
+      if (clock !== null) timer.stopTimer(clock)
+      clock = null
+      showLive(true)
+    }
+
+    const start = () => {
+      stop()
+      lanes[0].part = part(step.current, step.target)
+      lanes[1].part = part(calorie.current, calorie.target)
+      lanes[2].part = part(battery.current, 100)
+      began = Date.now()
+      showLive(false)
+      dot.setProperty(prop.VISIBLE, false)
+      runner.setProperty(prop.VISIBLE, true)
+      clock = timer.createTimer(0, FRAME_MS, tick, {})
+    }
+
+    hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, { resume_call: start, pause_call: stop })
   },
 
   time(set, level) {
