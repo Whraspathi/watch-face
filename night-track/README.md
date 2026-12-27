@@ -1,0 +1,22 @@
+# Night Track
+
+Watch face for the Amazfit Active 3 Premium (466 x 466, round).
+
+## Install
+
+You need a computer with Node.js, and the Zepp app on your phone, paired with the watch.
+
+1. In the Zepp app, open Profile > Settings > About and tap the Zepp icon 7 times to turn on Developer Mode.
+2. On the computer, open a terminal in this folder and run:
+
+       npm install -g @zeppos/zeus-cli
+       zeus login
+       zeus preview
+
+   Log in with the same Zepp account as on your phone.
+3. In the Zepp app, open Profile, choose the watch, scroll to Developer Mode, and scan the QR code from the terminal.
+
+## Change it
+
+- Lane colors: the three `lane(...)` lines in `watchface/default/index.js`.
+- Matching number colors: `steps_*`, `kcal_*` and `batt_*` images in `assets/default.r/images`.
