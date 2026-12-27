@@ -449,7 +449,8 @@ function diamond(g, y, outer, inner) {
   g.fillStyle = inner; g.fillRect(-4.25, -4.25, 8.5, 8.5)
   g.restore()
 }
-function colon(g, set) { [32, 68].forEach((y) => diamond(g, y, SET[set][1], RED)) }
+// Ink by day: a red colon would vanish when the red sun passes behind it around noon.
+function colon(g, set) { [32, 68].forEach((y) => diamond(g, y, SET[set][1], set === 'l' ? SET.l[0] : RED)) }
 function lineColon(g) {
   ;[32, 68].forEach((y) => {
     g.save(); g.translate(10, y); g.rotate(Math.PI / 4); g.strokeStyle = '#fff3d6'; g.lineWidth = 1.4
