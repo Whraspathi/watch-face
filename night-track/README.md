@@ -2,7 +2,16 @@
 
 Watch face for the Amazfit Active 3 Premium (466 x 466, round).
 
-## Install
+## Install from a phone
+
+1. In the Zepp app, open Profile > Settings > About and tap the Zepp logo 7 times to turn on Developer Mode.
+2. Open Profile > your watch > Developer Mode > Scan, and scan this code (or pick it as a saved image).
+
+![Install QR code](../packages/night-track-install-qr.png)
+
+Every change to this folder on `main` rebuilds `packages/night-track.zpk`, so the same code always installs the latest version.
+
+## Install from a computer
 
 You need a computer with Node.js, and the Zepp app on your phone, paired with the watch.
 
