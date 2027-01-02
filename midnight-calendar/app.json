@@ -1,0 +1,68 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 8731480,
+    "appName": "Midnight Calendar",
+    "appType": "watchface",
+    "version": {
+      "code": 1,
+      "name": "1.0.0"
+    },
+    "vender": "Whraspathi",
+    "description": "A dark blue and gold calendar watch with the moon, heart rate, steps and battery.",
+    "icon": "images/preview.png",
+    "cover": [
+      "images/preview.png"
+    ]
+  },
+  "permissions": [
+    "data:user.hd.step",
+    "data:user.hd.calorie",
+    "data:user.hd.heart_rate"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "1.0.0",
+      "target": "1.0.1",
+      "minVersion": "1.0.0"
+    }
+  },
+  "targets": {
+    "default": {
+      "module": {
+        "watchface": {
+          "path": "watchface/default/index",
+          "main": 1,
+          "editable": 0,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        {
+          "name": "Amazfit Active 3 Premium",
+          "deviceSource": 10944768
+        },
+        {
+          "name": "Amazfit Active 3 Premium",
+          "deviceSource": 10944769
+        },
+        {
+          "name": "Amazfit Active 3 Premium",
+          "deviceSource": 10944771
+        },
+        {
+          "name": "Amazfit Active 3 Premium",
+          "deviceSource": 10948867
+        }
+      ],
+      "designWidth": 466
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Midnight Calendar"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false
+}
