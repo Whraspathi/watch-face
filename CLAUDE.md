@@ -6,7 +6,7 @@
 ## Test on the firmware before changing main
 
 The tests live on the `firmware-test` branch only. `test/watch.py` runs a face on Zepp's own firmware (Active 2 simulator,
-the closest 466 px model) at six moments of a day, including the goal, a tap and waking up.
+the closest 466 px model) at six moments of a day, including the goal, a tap and waking up, and through midnight on New Year.
 
 1. Test where you work, in about two minutes per face:
    `git worktree add ../fwtest origin/firmware-test`, `bash ../fwtest/test/setup.sh` (once, one minute), then

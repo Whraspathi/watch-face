@@ -89,19 +89,21 @@ def draw():
     for i in range(30):
         dim.paste(rgba(DIM), (i * 10, 0, i * 10 + 8, 6))
     out['line'], out['dim'] = line, dim
-    for k, s in list(enumerate(DAYS, 1)) + [(f'n{n}', str(n)) for n in range(1, 32)] + [(f'm{n}', s) for n, s in enumerate(MONTHS, 1)]:
-        at, w = word(s)
-        name = f'd_w{k}' if isinstance(k, int) else 'd_' + k
-        out[name] = plate((w + (0 if name.startswith('d_m') else 4)) * SMALL, 7 * SMALL, at, SMALL, HOLE)
-        if 'n' not in name:  # always-on: days end at the right of their box, months start at the left of theirs
-            box, shift = 17, 17 - w if name.startswith('d_w') else 0
-            out['r' + name[1:]] = plate(box * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, rgba(REST_TEXT))
+    # Every picture of a kind has one size, because a picture on the watch keeps the size of its first one.
+    # Days end at the right of theirs and months start at the left, so the spare black falls outside the date.
+    for p, names in (('w', DAYS), ('m', MONTHS)):
+        for n, s in enumerate(names, 1):
+            at, w = word(s)
+            shift = 17 - w if p == 'w' else 0
+            out[f'd_{p}{n}'] = plate(20 * SMALL, 7 * SMALL, [(x + (shift if p == 'w' else 3), y) for x, y in at], SMALL, HOLE)
+            out[f'r_{p}{n}'] = plate(17 * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, rgba(REST_TEXT))
     for k in '0123456789%-':
         at, w = word('--' if k == '-' else k)
         name = {'%': 'pct', '-': 'none'}.get(k, k)
         shift = 0 if w != 3 else 1  # every digit takes the same room, so the figures do not jump
         out['v_' + name] = plate((w + shift + 1) * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, rgba(WHITE))
         if k.isdigit():
+            out['d_' + k] = plate(5 * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, HOLE)
             out['r_s' + k] = plate(5 * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, rgba(REST_TEXT))
     for k in ('AM', 'PM'):
         at, w = word(k)
@@ -135,10 +137,13 @@ def face(h, m, s, step, week, day, month, steps, heart, kcal, power, rest=False,
     row('t_')
     put('line', 84 - step % 13 * 20, 228); put('dim', 84 + (s // 2 + 1) * 10, 228)
     rect(0, 228, 84, 6, '#000000'); rect(384, 228, 82, 6, '#000000')
-    names = [f'd_w{week}', f'd_n{day}', f'd_m{month}']
-    w = sum(out[n].width for n in names); x = 233 - w // 2
-    rect(x, 250, w, 21, at(step // 4 + 9))
-    for n in names: put(n, x, 250); x += out[n].width
+    a, b = word(DAYS[week - 1])[1] * SMALL, word(MONTHS[month - 1])[1] * SMALL
+    w = a + 18 + 15 * len(str(day)) + b - 3
+    x = 233 - w // 2 + a
+    rect(x - a, 250, w, 21, at(step // 4 + 9))
+    put(f'd_w{week}', x - 51, 250)
+    for i, k in enumerate(str(day)): put('d_' + k, x + 9 + 15 * i, 250)
+    put(f'd_m{month}', x + 9 + 15 * len(str(day)) - 3, 250)
     for x in (150, 232, 314): rect(x, 290, 3, 62, SHADOW)
     for i, (k, cx, v) in enumerate((('steps', 104, str(steps)), ('heart', 193, str(heart)), ('kcal', 275, str(kcal)), ('power', 361, f'{power}%'))):
         t = out['i_' + k]; x = cx - t.width // 2
@@ -165,4 +170,4 @@ else:
     for n, im in out.items():
         (im.convert('RGB') if im.getextrema()[3][0] == 255 else im).save(os.path.join(to, n + '.png'), optimize=True)
     face(10, 8, 36, 20, 6, 2, 1, 7432, 72, 412, 76).convert('RGB').resize((314, 314), Image.LANCZOS).save(os.path.join(to, 'preview.png'), optimize=True)
-    print(len(out) + 1, 'pictures')
+    print(len(out) + 1, 'pictures; widths for index.js:', *([word(s)[1] * SMALL for s in names] for names in (DAYS, MONTHS)))

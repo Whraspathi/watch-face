@@ -19,8 +19,8 @@ const FAST_LASTS = 1100
 const APPEAR_MS = 110 // between one number and the next
 const COLORS = [0xfff04a, 0xffc52e, 0xff8a2a, 0xff4f3a, 0xff2f6b, 0xff3fb4, 0xd94bff, 0x8f5bff, 0x4f7dff, 0x2fb6ff, 0x2ff0e6, 0x4dffa0, 0xa4ff4a]
 const COLUMNS = [104, 193, 275, 361]
-// Widths of the date's pictures, from art/art.py
-const WEEK_W = [60, 57, 57, 57, 51, 57, 57]
+// Widths of the letters, from art/art.py
+const WEEK_W = [48, 45, 45, 45, 39, 45, 45]
 const MONTH_W = [45, 42, 45, 42, 48, 45, 42, 42, 42, 45, 48, 42]
 
 WatchFace({
@@ -93,7 +93,10 @@ WatchFace({
 
     // ---- The date ----
     const dateInk = rect(160, DATE_Y, 146, 21, color(9))
-    const date = [pic('d_w1', 160, DATE_Y), pic('d_n1', 217, DATE_Y), pic('d_m1', 240, DATE_Y)]
+    const week = pic('d_w1', 156, DATE_Y)
+    const tens = pic('d_0', 219, DATE_Y)
+    const ones = pic('d_1', 234, DATE_Y)
+    const month = pic('d_m1', 249, DATE_Y)
 
     // ---- Steps, heart rate, calories and battery ----
     const icons = [['steps', 30], ['heart', 27], ['kcal', 27], ['power', 30]].map(([name, w], i) => {
@@ -168,18 +171,24 @@ WatchFace({
       if (beat !== null) timer.stopTimer(beat)
       beat = null
     }
-    const dayWidth = (day) => String(day).split('').reduce((w, k) => w + (k === '1' ? 12 : 15), 9)
     const showDate = () => {
-      const names = ['d_w' + clock.week, 'd_n' + clock.day, 'd_m' + clock.month]
-      const widths = [WEEK_W[clock.week - 1], dayWidth(clock.day), MONTH_W[clock.month - 1]]
-      const whole = widths[0] + widths[1] + widths[2]
-      let x = 233 - Math.floor(whole / 2)
+      const day = String(clock.day)
+      const before = WEEK_W[clock.week - 1]
+      const whole = before + 15 + 15 * day.length + MONTH_W[clock.month - 1]
+      const x = 233 - Math.floor(whole / 2)
+      const from = x + before // the end of the weekday
       paint(dateInk, dateInk.now.color, x, whole)
-      date.forEach((w, i) => {
-        swap(w, names[i])
-        slide(w, x, DATE_Y)
-        x += widths[i]
-      })
+      swap(week, 'd_w' + clock.week)
+      slide(week, from - 51, DATE_Y)
+      swap(tens, 'd_' + day[0])
+      slide(tens, from + 9, DATE_Y)
+      ones.setProperty(hmUI.prop.VISIBLE, day.length > 1)
+      if (day.length > 1) {
+        swap(ones, 'd_' + day[1])
+        slide(ones, from + 24, DATE_Y)
+      }
+      swap(month, 'd_m' + clock.month)
+      slide(month, from + 6 + 15 * day.length, DATE_Y)
     }
     const draw = (at) => {
       const row = step % 13

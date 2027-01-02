@@ -24,6 +24,7 @@ SCENES = {
     'night': ('21:18', 4200, 72, 76),
     'goal': ('22:48', 12345, 188, 100),
     'poke': ('12:36', 6000, 72, 76),
+    'newyear': ('2026-12-31T23:59', 9, 64, 9),  # the date has to change while the face is on
 }
 POKE = {'wide-awake': (233, 95), 'arcade': (233, 160)}  # where to tap; otherwise (215, 320)
 WAKE_SHOTS, REST_SHOTS, POKE_SHOTS = 6, 4, 8
@@ -70,7 +71,7 @@ class Watch:
             '-drive', f'file={self.dir}/flash.bin,bus=0,unit=0,format=raw', '-kernel', str(self.dir / 'fw/main.elf'),
             '-nic', f'user,id=usernet,hostfwd=tcp::{self.port}-:7833,model=lan9118',
             '-display', 'gtk,show-cursor=on', '-monitor', f'unix:{self.dir}/monitor.sock,server,nowait',
-            '-serial', f'file:{self.dir}/serial.log', '-rtc', f'base=2026-12-27T{clock}:00'],
+            '-serial', f'file:{self.dir}/serial.log', '-rtc', f'base={clock if "T" in clock else "2026-12-27T" + clock}:00'],
             env=dict(self.env, LD_LIBRARY_PATH=str(self.dir / 'qemu/lib')),
             stdout=subprocess.DEVNULL, stderr=(self.dir / 'qemu.log').open('w'))
 
@@ -190,6 +191,7 @@ def play(watch, name, saved, scene):
     snap = lambda label: (shots.append((f'{scene} {label}', watch.grab())), shots[-1][1])[1]
     try:
         watch.boot(clock, saved)
+        booted = time.time()
         watch.wait_up()
         watch.emu('set', f'walkstep={steps}', 'goal_walkstep=10000', 'calorie=412', 'goal_calorie=600',
                   f'battery={battery}', f'heartrate={heart}', 'temp=31')
@@ -201,6 +203,8 @@ def play(watch, name, saved, scene):
             time.sleep(.12)
         watch.go('face')
         time.sleep(2)
+        if scene == 'newyear':
+            time.sleep(max(0, booted + 66 - time.time()))
         rest = [snap(f'rest {i}') for i in range(REST_SHOTS)]
         if state(rest[-1]) != 'face':
             wrong.append('the face is not on screen')
