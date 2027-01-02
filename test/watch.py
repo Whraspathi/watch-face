@@ -25,7 +25,7 @@ SCENES = {
     'goal': ('22:48', 12345, 188, 100),
     'poke': ('12:36', 6000, 72, 76),
 }
-POKE = {'wide-awake': (233, 95)}  # where to tap; otherwise (215, 320)
+POKE = {'wide-awake': (233, 95), 'arcade': (233, 160)}  # where to tap; otherwise (215, 320)
 WAKE_SHOTS, REST_SHOTS, POKE_SHOTS = 6, 4, 8
 
 
@@ -299,7 +299,10 @@ def main():
                     if os.environ.get('GITHUB_ACTIONS'):  # screenshots go to the log: the workflow is read-only
                         for label, im in everything:
                             b = io.BytesIO()
-                            im.resize((360, 360), Image.LANCZOS).save(b, 'JPEG', quality=70)
+                            im.save(b, 'PNG', optimize=True)  # flat pixel faces stay sharp at full size
+                            if b.tell() > 40000:
+                                b = io.BytesIO()
+                                im.resize((360, 360), Image.LANCZOS).save(b, 'JPEG', quality=70)
                             print(f'IMG {face.name}/{label.replace(" ", "_")} {base64.b64encode(b.getvalue()).decode()}', flush=True)
     finally:
         for w in watches:
