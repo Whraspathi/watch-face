@@ -26,7 +26,7 @@ SCENES = {
     'poke': ('12:36', 6000, 72, 76),
     'newyear': ('2026-12-31T23:59', 9, 64, 9),  # the date has to change while the face is on
 }
-POKE = {'wide-awake': (233, 95), 'arcade': (233, 160)}  # where to tap; otherwise (215, 320)
+POKE = {'wide-awake': (233, 95), 'arcade': (233, 160), 'arcade-ocean': (233, 160), 'arcade-twilight': (233, 160)}  # where to tap; otherwise (215, 320)
 WAKE_SHOTS, REST_SHOTS, POKE_SHOTS = 6, 4, 8
 
 
