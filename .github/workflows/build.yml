@@ -3,7 +3,7 @@ name: Build watch faces
 on:
   push:
     branches: [main]
-    paths: ['night-track/**', 'watch-track-v2/**', 'toast-ace/**', 'wide-awake/**', 'stations-53/**', 'midnight-calendar/**', '.github/workflows/build.yml']
+    paths: ['night-track/**', 'watch-track-v2/**', 'toast-ace/**', 'wide-awake/**', 'stations-53/**', 'midnight-calendar/**', 'arcade/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
       - name: Build every face
         run: |
           mkdir -p packages
-          for face in night-track watch-track-v2 toast-ace wide-awake stations-53 midnight-calendar; do
+          for face in night-track watch-track-v2 toast-ace wide-awake stations-53 midnight-calendar arcade; do
             (cd "$face" && zeus build </dev/null)
             rm -rf unpacked && unzip -o "$face"/dist/*.zab -d unpacked
             cp "$(find unpacked -name '*.zpk' | head -n 1)" "packages/$face.zpk"
