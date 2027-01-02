@@ -5,8 +5,13 @@ and plain color moves behind them, so nothing on the watch has to be redrawn."""
 import os, sys
 from PIL import Image
 
-BAR = ['#fff04a', '#ffc52e', '#ff8a2a', '#ff4f3a', '#ff2f6b', '#ff3fb4', '#d94bff', '#8f5bff', '#4f7dff', '#2fb6ff', '#2ff0e6', '#4dffa0', '#a4ff4a']
-SHADOW, WHITE, DIM, REST, REST_TEXT = '#5a4bff', '#ffffff', '#24222e', '#e9c93c', '#a08a2a'
+THEMES = {  # 13 colors that run in a circle, then the shadow and the thin lines, unlit blocks, always-on time and date, AM and PM
+    'rainbow': (['#fff04a', '#ffc52e', '#ff8a2a', '#ff4f3a', '#ff2f6b', '#ff3fb4', '#d94bff', '#8f5bff', '#4f7dff', '#2fb6ff', '#2ff0e6', '#4dffa0', '#a4ff4a'], '#5a4bff', '#24222e', '#e9c93c', '#a08a2a', '#a9a3e8'),
+    'ocean': (['#f0fdff', '#b4f1ff', '#74dcff', '#3dbcff', '#2497ff', '#2a74ff', '#2f58f5', '#2f58f5', '#2a74ff', '#2497ff', '#3dbcff', '#74dcff', '#b4f1ff'], '#2a3fb8', '#1a2236', '#7fd4ff', '#4b86ad', '#8fb8e8'),
+    'twilight': (['#3ffbe0', '#2fdcf5', '#2fb4ff', '#4090ff', '#5a70ff', '#7a5cff', '#9468ff', '#9468ff', '#7a5cff', '#5a70ff', '#4090ff', '#2fb4ff', '#2fdcf5'], '#0e8fa0', '#20203a', '#9c94ff', '#6a66ad', '#9fb4f0')}
+THEME = os.environ.get('THEME', 'twilight')
+BAR, SHADOW, DIM, REST, REST_TEXT, HALF = THEMES[THEME]
+WHITE = '#ffffff'
 BIG, SMALL = 9, 3  # screen pixels to a block
 
 NUMBERS = {
@@ -107,7 +112,7 @@ def draw():
             out['r_s' + k] = plate(5 * SMALL, 7 * SMALL, [(x + shift, y) for x, y in at], SMALL, rgba(REST_TEXT))
     for k in ('AM', 'PM'):
         at, w = word(k)
-        out[k.lower()] = plate(w * SMALL, 7 * SMALL, at, SMALL, rgba('#a9a3e8'))
+        out[k.lower()] = plate(w * SMALL, 7 * SMALL, at, SMALL, rgba(HALF))
         out['r_' + k.lower()] = plate(w * SMALL, 7 * SMALL, at, SMALL, rgba(REST_TEXT))
     out['tap_time'] = Image.new('RGBA', (324, 108), CLEAR)
     for k, g in ICONS.items():

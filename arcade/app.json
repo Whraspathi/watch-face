@@ -5,11 +5,11 @@
     "appName": "Arcade",
     "appType": "watchface",
     "version": {
-      "code": 1,
-      "name": "1.0.0"
+      "code": 2,
+      "name": "1.1.0"
     },
     "vender": "Whraspathi",
-    "description": "8-bit numbers on black, with rainbow bands moving through them, steps, heart rate, calories and battery.",
+    "description": "8-bit numbers on black, with bands of aqua, blue and violet moving through them, steps, heart rate, calories and battery.",
     "icon": "images/preview.png",
     "cover": [
       "images/preview.png"

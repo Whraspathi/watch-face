@@ -17,7 +17,7 @@ const STEP_MS = 150 // one row of blocks
 const FAST_MS = 60 // after a tap and while the numbers appear
 const FAST_LASTS = 1100
 const APPEAR_MS = 110 // between one number and the next
-const COLORS = [0xfff04a, 0xffc52e, 0xff8a2a, 0xff4f3a, 0xff2f6b, 0xff3fb4, 0xd94bff, 0x8f5bff, 0x4f7dff, 0x2fb6ff, 0x2ff0e6, 0x4dffa0, 0xa4ff4a]
+const COLORS = [0x3ffbe0, 0x2fdcf5, 0x2fb4ff, 0x4090ff, 0x5a70ff, 0x7a5cff, 0x9468ff, 0x9468ff, 0x7a5cff, 0x5a70ff, 0x4090ff, 0x2fb4ff, 0x2fdcf5]
 const COLUMNS = [104, 193, 275, 361]
 // Widths of the letters, from art/art.py
 const WEEK_W = [48, 45, 45, 45, 39, 45, 45]
@@ -106,7 +106,7 @@ WatchFace({
       return ink
     })
     const charge = rect(COLUMNS[3] - 9, 298, 15, 12, color(9))
-    ;[150, 232, 314].forEach((x) => rect(x, 290, 3, 62, 0x5a4bff))
+    ;[150, 232, 314].forEach((x) => rect(x, 290, 3, 62, 0x0e8fa0))
     const pct = img('v_pct')
     ;[
       [data_type.STEP, 84, {}],
